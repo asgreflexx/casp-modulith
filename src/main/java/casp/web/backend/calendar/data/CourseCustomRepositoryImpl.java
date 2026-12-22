@@ -4,7 +4,6 @@ import casp.web.backend.calendar.CoursesFeesStatsByYearDto;
 import casp.web.backend.calendar.CoursesFeesStatsDto;
 import casp.web.backend.calendar.data.participants.QSpace;
 import casp.web.backend.common.enums.EntityStatus;
-import casp.web.backend.dog.data.QDogHasHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -68,15 +67,14 @@ class CourseCustomRepositoryImpl extends BaseEventCustomRepositoryImpl<Course> i
         var participantsFieldName = COURSE.participants.getMetadata().getName();
         var paidDateFieldName = SPACE.paidDate.getMetadata().getName();
         var paidPriceFieldName = SPACE.paidPrice.getMetadata().getName();
-        var dogHasHandlerIdFieldName = "%s.%s.%s".formatted(participantsFieldName,
-                SPACE.dogHasHandler.getMetadata().getName(), "$id");
+        var dogHasHandlerIdFieldName = "%s.%s".formatted(participantsFieldName,
+                SPACE.dogHasHandler.getMetadata().getName());
         var dhhInfo = "dhhInfo";
         var dhhEntityStatusFieldName = "%s.%s".formatted(dhhInfo,
                 SPACE.dogHasHandler.entityStatus.getMetadata().getName());
 
         var aggregation = Aggregation.newAggregation(
-                Aggregation.unwind(participantsFieldName),
-                Aggregation.lookup(QDogHasHandler.dogHasHandler.getMetadata().getName(), dogHasHandlerIdFieldName,
+                Aggregation.unwind(participantsFieldName), Aggregation.lookup("dogHasHandler", dogHasHandlerIdFieldName,
                         AGGREGATION_ID,
                         dhhInfo),
                 Aggregation.unwind(dhhInfo),

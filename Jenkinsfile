@@ -10,15 +10,27 @@ pipeline {
 
     options {
         disableConcurrentBuilds()
+        lock(resource: 'admin-v2-pipeline')
         buildDiscarder(logRotator(numToKeepStr: '5'))
         skipStagesAfterUnstable()
     }
 
     tools {
         maven "Default"
+        jdk "Default"
     }
 
     stages {
+        stage('Check Branch') {
+            steps {
+                script {
+                    if (env.BRANCH_NAME == 'main') {
+                        currentBuild.result = 'ABORTED'
+                    }
+                }
+            }
+        }
+
         stage('Maven Build') {
             steps {
                 script {
